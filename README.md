@@ -51,6 +51,14 @@ Source: [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skil
 - [`defuddle`](./knowledge/defuddle) — Clean URL → Markdown extraction
 - [`plain-speak`](./knowledge/plain-speak) — Plain Chinese, locked glossary translations, explain new terms from local SQLite frequency
 
+### Engineering loop
+Source: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, synced 2026-11-20). Only the portable skills are vendored; the issue-tracker flow (`to-spec`, `to-tickets`, `triage`, `wayfinder`, ...) needs `setup-matt-pocock-skills` and is omitted.
+- [`tdd`](./engineering/tdd) — Red → green loop, seams, what a good test is, mocking rules
+- [`pr`](./engineering/pr) — PR body template: summary, evidence, review guide
+- [`research`](./engineering/research) — Delegate primary-source research to a background agent, write cited notes
+- [`handoff`](./engineering/handoff) — Compact a session into a handoff doc for the next agent
+- [`writing-for-agents`](./engineering/writing-for-agents) — Writing skills, `AGENTS.md`, `CLAUDE.md`; context pointers and skill mechanics
+
 ### Review
 - [`review-agent`](./review/review-agent) — Read-only, defect-first review of a code change
 - [`security-review`](./review/security-review) — Auth, JWT, OAuth, IDOR, and secret-handling audit
