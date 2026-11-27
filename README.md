@@ -73,6 +73,8 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, synced 2
 - [`karpathy-ponytail`](./other/karpathy-ponytail) — Coding behavior guidelines
 - [`imagegen`](./other/imagegen) — Raster image generation/editing via LuckyAgent
 - [`aoci-code`](./other/aoci-code) — AOCI-CODE CLI/MCP workflows: init+scan, Overview, maintain Whole-Index
+- [`plan-me`](./other/plan-me) — Structure and stress-test a plan across eight decision dimensions before implementation
+- [`openui`](./other/openui) — Intelligent UI / present_ui 的节点规则。调用 present_ui 前先读这个 skill。
 
 ## Skill layout
 
