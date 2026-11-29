@@ -8,9 +8,13 @@ Focused, reusable `SKILL.md` workflows that help LuckyAgent complete practical t
 
 ## Skills
 
-### Herdr expert pools
-- [`orchestrator-herdr`](./herdr/orchestrator-herdr) — Personal agent starts and scales the planner pool, then relays the planner report
-- [`planner-herdr`](./herdr/planner-herdr) — Planner pool member runs executor, reviewer, and commenter pools
+### Herdr
+
+Three skills, three roles. Do not install `herdr/` as one skill. Herdr's own terminal skill comes from `herdr --skill`, not this repo.
+
+- [`orchestrator-herdr`](./herdr/orchestrator-herdr) — Personal agent only. Owns `plan pool`, starts `xp-plan-*`, relays the planner report. Does not start workers.
+- [`planner-herdr`](./herdr/planner-herdr) — A planner (`xp-plan-*`) only. Owns `dev pool`, `review pool`, and `docs pool`.
+- [`herdr-dispatch`](./herdr/herdr-dispatch) — Fixed product roster (LuckyAgent w6: pi / grok). Not the expert pool.
 
 ### Figma (Figma Developer Terms)
 Source: [openai/skills](https://github.com/openai/skills) curated set. Requires Figma MCP / `use_figma`. Each skill directory has its own `LICENSE.TXT` (not MIT).
