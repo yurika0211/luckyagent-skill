@@ -82,6 +82,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, synced 2
 - [`aoci-code`](./other/aoci-code) — AOCI-CODE CLI/MCP workflows: init+scan, Overview, maintain Whole-Index
 - [`plan-me`](./other/plan-me) — Structure and stress-test a plan across eight decision dimensions before implementation
 - [`openui`](./other/openui) — Intelligent UI / present_ui 的节点规则。调用 present_ui 前先读这个 skill。
+- [`qqnt-chat-extract`](./other/qqnt-chat-extract) — Read QQNT (Windows QQ 9.x) local chat history offline: locate `nt_msg.db`, recover the SQLCipher key from `QQ.exe` memory, decrypt, export one chat to txt. Authorized/own-account use only.
 
 ## Skill layout
 
