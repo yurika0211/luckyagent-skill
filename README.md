@@ -62,6 +62,7 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, synced 2
 - [`research`](./engineering/research) — Delegate primary-source research to a background agent, write cited notes
 - [`handoff`](./engineering/handoff) — Compact a session into a handoff doc for the next agent
 - [`writing-for-agents`](./engineering/writing-for-agents) — Writing skills, `AGENTS.md`, `CLAUDE.md`; context pointers and skill mechanics
+- [`disciplined-delivery`](./engineering/disciplined-delivery) — Explainability-first alignment, worktree/scope isolation, and real E2E acceptance gates
 
 ### Review
 - [`review-agent`](./review/review-agent) — Read-only, defect-first review of a code change
