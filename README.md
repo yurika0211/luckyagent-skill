@@ -63,6 +63,9 @@ Source: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, synced 2
 - [`handoff`](./engineering/handoff) — Compact a session into a handoff doc for the next agent
 - [`writing-for-agents`](./engineering/writing-for-agents) — Writing skills, `AGENTS.md`, `CLAUDE.md`; context pointers and skill mechanics
 
+### Practice & self-improvement
+- [`practice-rsi`](./engineering/practice-rsi) — Turn the user's corrections, confirmed practices, and cross-task patterns into verifiable rules, write them back to the right skill, and keep the loop closed (capture → distill → evolve → verify → audit)
+
 ### LuckyAgent plugin development
 - [`luckyagent-plugin`](./engineering/luckyagent-plugin) — Build a plugin end to end: pick the payload shape, write `plugin.json`, implement a zero-dependency stdio MCP server, wire OAuth or API keys, add an offline test harness, validate → install → ship. Includes the manifest schema, server skeleton, credential flows and the pitfalls (`--path` does not exist, `command: "node"` fails, install needs a restart).
 
