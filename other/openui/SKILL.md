@@ -1,7 +1,7 @@
 ---
 name: openui
-description: Use when a free-chat answer is clearer as a table, chart, list, citation, map, choices, or an interactive HTML/WebWidget demo. Read this skill before calling present_ui so the tree uses allowed node types and props.
-version: 1.1.0
+description: Use when a free-chat answer is clearer as a table, chart, list, citation, map, choices, or an interactive HTML/WebWidget demo or console widget. Read this skill before calling present_ui so the tree uses allowed node types and props.
+version: 1.2.0
 license: MIT
 ---
 
@@ -9,18 +9,20 @@ license: MIT
 
 ## When to use
 
-When a free-chat answer is clearer as a table, chart, list, citation, map, a small set of choices, or an interactive logic/media/story/annotation demo, call `present_ui` once with a catalog tree. Skip the tool for a plain sentence.
+When a free-chat answer is clearer as a table, chart, list, citation, map, a small set of choices, or an interactive logic/media/story/annotation demo or LuckyAgent console widget, call `present_ui` once with a catalog tree. Skip the tool for a plain sentence.
 
-## Rules
+## Tree Contract & Non-OpenUI Fallback
 
-On a client that renders OpenUI, a tree the tool accepts is already shown. Keep the Markdown answer to the conclusion and facts the tree does not contain. Do not repeat an accepted `Table`, `Chart`, or `List` as a Markdown table, chart, or list with the same rows. `Citation`, `Map`, `Image`, `Svg`, `Markdown`, `Actions`, `Html`, and `WebWidget` nodes do not replace the prose around them.
+On a client that renders OpenUI (Android/Web), a tree the tool accepts is already shown. Keep the Markdown answer to the conclusion and facts the tree does not contain. Do not repeat an accepted `Table`, `Chart`, or `List` as a Markdown table, chart, or list with the same rows. `Citation`, `Map`, `Image`, `Svg`, `Markdown`, `Actions`, `Html`, and `WebWidget` nodes do not replace the prose around them.
 
-Telegram, CLI, TUI, and any channel that does not render the catalog never shows the tree (including `Html` / `WebWidget`). Those channels still need the full Markdown / Mermaid answer, including any tables or step-by-step summaries. The tool result says which case this call is.
+**Non-OpenUI channel fallback (Telegram / CLI / TUI / Feishu / QQ / WeChat):** Channels that do not render the catalog never show the tree (including `Html` / `WebWidget`). Always inspect the `present_ui` tool result: when it states the channel has no OpenUI, emit the complete Markdown / Mermaid answer, including any tables, step-by-step summaries, or plain-text status/choices.
 
-The tree is a JSON object: `tree_id`, `state`, optional `patch` (boolean, default `false`), and `nodes`. Each node has `id`, `type`, optional `policy`, and `props`. Allowed types and props:
+The tree is a JSON object: `tree_id`, `state`, optional `patch` (boolean, default `false`), and `nodes`. Each node has `id`, `type`, optional `policy`, and `props`. `state` is `complete`, or `waiting_input` when `Actions` or `Html`/`WebWidget` needs user input. Do not invent `Box`, `Row`, `Carousel`, or `AppBlock` as the tree.
+
+Allowed node types and props:
 
 - `Table`: `columns`, `rows`
-- `Chart`: `kind`, `series`. `kind` is `bar|line|area|pie|scatter`. `series[].kind` may differ so one chart mixes those kinds; missing or Chinese/unknown follows the node kind. `pie` cannot mix with cartesian — the client then draws `pie` only. Optional `series[].yAxis` `"right"`. Optional `range` / `brush` crops already present points; dragging does not call the model. When the user applies, they re-ask via `ui_action` with `values.window`, optional `kind`, and optional `start` (brushed mid-span).
+- `Chart`: `kind`, `series`. `kind` is `bar|line|area|pie|scatter`. `series[].kind` may differ so one chart mixes those kinds; missing or unknown follows the node kind. `pie` cannot mix with cartesian — the client then draws `pie` only. Optional `series[].yAxis` `"right"`. Optional `range` / `brush` crops already present points; dragging does not call the model. When the user applies, they re-ask via `ui_action` with `values.window`, optional `kind`, and optional `start` (brushed mid-span).
 - `List`: `items`
 - `Actions`: `items` (choices only; a write still goes through the existing approval flow). Optional `variant` / `style` (`"quick_reply"` | `"chip"` | `"card"`), `prompt`, `selected_id`, `single_use` (defaults to `true` so historical turns converge read-only; set `retriggerable: true` if repeatable). A choice emits `ui_action`.
 - `Image`: `src`
@@ -28,12 +30,72 @@ The tree is a JSON object: `tree_id`, `state`, optional `patch` (boolean, defaul
 - `Citation`: `source`
 - `Map`: `points`
 - `Markdown`: `text`
-- `Html` / `WebWidget`: `html` (or `markup` / `source` / `content`), optional `title`, `caption`, `base_url`, `allow_external_images` (defaults to `true`), `state` (initial JSON state), and `data_patch` (JSON object for incremental updates).
-  - **Self-contained only**: Zero external JS/CSS/font CDNs (`connect-src 'none'`; inline CSS/JS/SVG only). Keep source compact (under 48,000 chars for inline rendering).
-  - **Images inside `Html`/`WebWidget`**: Supports `data:`, `blob:`, inline `<svg>`, same-origin artifacts, and public `https://` raster images (proxied safely without auth headers or cookies; no `image/svg+xml` over remote `https://`).
-  - **Editorial layout & theme**: Use injected CSS variables (`--clover-bg`, `--clover-surface`, `--clover-text`, `--clover-accent`, `--ion-surface`, `--ion-raised`, `--ion-header`, `--ion-line`, `--ion-text`, `--ion-clay`, etc.) and `[data-theme="light|dark"]`. Avoid fixed `100vh` wrappers or heavy redundant outer card borders so the widget integrates cleanly on narrow mobile screens.
-  - **Local interaction & bridge**: Keep step-by-step/slider/game/local inspection interactions purely client-side using `window.LuckyOpenUi.saveState(jsonOrObj)` and `window.LuckyOpenUi.restoreState()`. Only emit a server turn when the user explicitly submits via `window.LuckyOpenUi.sendAction({ action_id, operation, values, payload })` (triggers `ui_action`; set `policy: "readonly"` on read-only demos).
-  - **Incremental updates**: To update an existing mounted sandbox without reloading the WebView, call `present_ui` with `patch: true`, matching `tree_id` and node `id`, and updated `props.data_patch`; the widget receives it via `window.LuckyOpenUi.onDataPatch(callback)`.
-  - Use `Html` / `WebWidget` only when free-form local interactivity is needed (teaching steppers, audio pads, mini-games, branching fiction, dynamic rule pipelines, image region annotation); continue using `Table`, `Chart`, `List`, and `Map` for standard structured data.
+- `Html` / `WebWidget`: Interactive sandboxed HTML widget (details below). Use only when free-form local interactivity or live console RPC is needed; continue using `Table`, `Chart`, `List`, and `Map` for standard structured data.
 
-`state` is `complete`, or `waiting_input` when `Actions` or `Html`/`WebWidget` needs user input. Do not invent `Box`, `Row`, `Carousel`, or `AppBlock` as the tree.
+## `Html` / `WebWidget` Sandbox Contract
+
+### Props
+- **Body (one required):** `html`, `markup`, `source`, or `content` (compact inline HTML/CSS/JS; keep under 48,000 chars).
+- **State & patches:** `initial_state` (canonical JSON object/value; `state` is accepted as an alias), `data_patch` (JSON object for incremental updates).
+- **Capabilities & layout:** `allow_external_images` (boolean, defaults to `false`; set `true` only when remote `https://` raster images are needed), `allow_actions` (boolean, defaults to `true`), `height` (optional explicit height), plus optional `title`, `caption`, `base_url`.
+- **Incremental updates:** To update a mounted sandbox without reloading the WebView, call `present_ui` with `patch: true`, matching `tree_id` and node `id`, and updated `props.data_patch`; the widget receives it via `window.LuckyOpenUi.onDataPatch(callback)`.
+
+### CSP & Network Rules
+- The sandbox enforces `default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' data:; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; child-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'`.
+- Zero external JS/CSS/font CDNs; inline CSS/JS/SVG only.
+- `connect-src 'none'` **forbids** `fetch()`, `XMLHttpRequest`, `WebSocket`, and `EventSource`. All live host reads and mutations MUST go through `await window.LuckyOpenUi.invoke(op, params)` or `window.LuckyOpenUi.sendAction({ action_id, operation, values, payload })`.
+- Images inside `Html` / `WebWidget` support `data:`, `blob:`, inline `<svg>`, and same-origin artifacts by default; remote `https://` raster images require `allow_external_images: true` (proxied safely without auth headers or cookies; no remote `image/svg+xml`).
+
+### Theme & Injected CSS Variables
+- Theme polarity is exposed via `<html data-theme="light|dark">` AND `window.LuckyOpenUi.getTheme()` (`{ isDark, bg, surface, surfaceAlt, text, textSecondary, textMuted, border, borderStrong, accent, onAccent, accentSoft, clay, onClay, success, warning, danger, info, series }`).
+- Injected `:root` CSS variables (use these directly):
+  - `--bg`, `--surface`, `--surface-alt`
+  - `--text`, `--text-secondary`, `--text-muted`
+  - `--border`, `--border-strong`
+  - `--accent`, `--on-accent`, `--accent-soft`
+  - `--clay`, `--on-clay`
+  - `--success`, `--warning`, `--danger`, `--info`
+  - Plus `--lucky-*` equivalents for every token above (`--lucky-bg`, `--lucky-surface`, `--lucky-surface-alt`, `--lucky-text`, `--lucky-text-secondary`, `--lucky-text-muted`, `--lucky-border`, `--lucky-border-strong`, `--lucky-accent`, `--lucky-on-accent`, `--lucky-accent-soft`, `--lucky-clay`, `--lucky-on-clay`, `--lucky-success`, `--lucky-warning`, `--lucky-danger`, `--lucky-info`).
+
+### Bridge API (`window.LuckyOpenUi`)
+- `getTheme()` — returns current theme token object.
+- `canSendAction()` — returns whether `sendAction` is permitted (respects `policy: "readonly"` and `allow_actions`).
+- `saveState(state)` / `restoreState()` — client-side JSON persistence (64 KB cap) for local sliders, tabs, filters, and steppers.
+- `onDataPatch(callback)` — subscribes to `props.data_patch` updates (replays the latest patch immediately if already delivered).
+- `await window.LuckyOpenUi.invoke(op, params)` — allowlisted host RPC for live reads and deterministic console mutations (never blocked by `connect-src 'none'`).
+- `window.LuckyOpenUi.sendAction({ action_id, operation, values, payload })` — emits a structured `ui_action` turn (only when user explicitly submits or triggers a deterministic host action; set `policy: "readonly"` or `allow_actions: false` on read-only demos).
+
+## Allowlisted `LuckyOpenUi.invoke` & Deterministic `sendAction` Ops
+
+### Read Ops (`await window.LuckyOpenUi.invoke(op, params)`)
+- **Terminal / Shell:** `terminal.tasks.list`, `terminal.tasks.output`
+- **Logs & Usage:** `logs.query`, `usage.insights`, `sessions.list`
+- **Workspace & Deliverables:** `workspace.files`, `workspace.file`, `workspace.locks.list`, `deliverables.list`
+- **Tools & Runtime:** `tools.downloads.list`, `models.list`, `config.get`, `skills.list`, `plugins.list`, `gateways.list`, `approvals.list`, `memory.graph`
+
+### Mutation Ops (Allowlisted RPC / Deterministic `sendAction` Operations)
+- **Model & Session:** `switchModel`, `setModelEffort`, `compactSession`
+- **Runtime Config & Extensions:** `patchRuntimeConfig`, `setPluginEnabled`, `setSkillEnabled`, `startGateway`, `stopGateway`, `resolveApproval`
+- **Deliverables:** `downloadDeliverable`, `createDeliverableLink`, `revokeDeliverableLink`, `downloadDeliverableBundle`
+- **Terminal & Workspace:** `terminalInput`, `terminalKill`, `lockWorkspacePath`, `unlockWorkspacePath`
+- **Managed Tools:** `installToolDownload`, `deleteToolDownload`
+
+## Clover Editorial Design Rules
+
+- **Warm paper/ink tokens:** Build surfaces with `--bg`, `--surface`, and `--surface-alt`; render copy in `--text`, `--text-secondary`, and `--text-muted`; highlight primary actions with `--accent`/`--on-accent`/`--accent-soft` or `--clay`/`--on-clay`, and states with `--success`, `--warning`, `--danger`, `--info`.
+- **Hairline borders:** Prefer `1px solid var(--border)` (`var(--border-strong)` for focus/active dividers) over heavy shadows or nested outer card frames.
+- **Tabular numerals:** Set `font-variant-numeric: tabular-nums` on all counters, metrics, costs, durations, timestamps, and IDs.
+- **Accessible tap targets:** Ensure every interactive button, chip, toggle, and row control has `min-height: 40px` (and `min-width: 40px` for icon buttons).
+- **No cartoon emojis:** Never use cartoon/Unicode emojis in UI chrome; use clean inline `<svg>` icons (`stroke="currentColor"`, `1.5px` stroke) or concise text badges.
+- **Inline-first compact height:** Never wrap widgets in `100vh`/`100dvh` containers or heavy outer borders; keep initial layout compact so it embeds cleanly on narrow mobile screens (use `height` prop only when a fixed viewport is explicitly required).
+
+## Console Widget Pattern Recipes
+
+1. **Shell Monitor:** Poll or refresh with `terminal.tasks.list` + `terminal.tasks.output`; send stdin via `terminalInput` and terminate hung processes via `terminalKill` with inline confirmation.
+2. **Runtime Logs:** Query structured entries via `logs.query` with level/source chips and monospace `tabular-nums` timestamps; keep filtering client-side via `saveState()` where possible.
+3. **Usage Review:** Fetch token/cost breakdown via `usage.insights` and active threads via `sessions.list`; offer `compactSession` with clear confirmation when context nears limit.
+4. **Config Hot-Swap:** Load snapshot via `config.get`, `plugins.list`, `skills.list`, `gateways.list`; apply diffs via `patchRuntimeConfig`, toggle extensions via `setPluginEnabled` / `setSkillEnabled`, and manage channels via `startGateway` / `stopGateway`.
+5. **Model Router:** List available providers/models via `models.list`; switch active model with `switchModel` and reasoning level with `setModelEffort`.
+6. **Managed Tool Downloads:** Inspect binaries/runtimes via `tools.downloads.list`; trigger `installToolDownload` or cleanup via `deleteToolDownload` with progress/status badges.
+7. **Interactive File Delivery:** List artifacts via `deliverables.list`; trigger `downloadDeliverable` / `downloadDeliverableBundle`, or mint/expire share URLs with `createDeliverableLink` and `revokeDeliverableLink`.
+8. **Workspace Browser & Read-Only Locks:** Browse trees/previews via `workspace.files` and `workspace.file`; inspect protected paths via `workspace.locks.list` and toggle protection with `lockWorkspacePath` / `unlockWorkspacePath`.
