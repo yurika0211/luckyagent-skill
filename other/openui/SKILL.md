@@ -96,6 +96,7 @@ Allowed node types and props:
 - **Accessible tap targets:** Ensure every interactive button, chip, toggle, and row control has `min-height: 40px` (and `min-width: 40px` for icon buttons).
 - **No cartoon emojis:** Never use cartoon/Unicode emojis in UI chrome; use clean inline `<svg>` icons (`stroke="currentColor"`, `1.5px` stroke) or concise text badges.
 - **Inline-first compact height:** Never wrap widgets in `100vh`/`100dvh` containers or heavy outer borders; keep initial layout compact so it embeds cleanly on narrow mobile screens (use `height` prop only when a fixed viewport is explicitly required).
+- **No nested vertical scroll boxes:** Inside inline `Html` / `WebWidget` cards, never create fixed-height `overflow-y: auto` / `overflow-y: scroll` / `max-height` internal vertical scroll containers; let the widget expand to its natural height so it flows seamlessly with the chat history (use tabs, pagination, or inline expand/collapse for long lists; horizontal `overflow-x: auto` for wide tables/code remains allowed).
 
 ## Console Widget Pattern Recipes
 
