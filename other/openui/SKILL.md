@@ -1,7 +1,7 @@
 ---
 name: openui
 description: Use when a free-chat answer is clearer as a table, chart, list, citation, map, choices, or an interactive HTML/WebWidget demo or console widget. Read this skill before calling present_ui so the tree uses allowed node types and props.
-version: 1.2.0
+version: 1.3.0
 license: MIT
 ---
 
@@ -37,7 +37,7 @@ Allowed node types and props:
 ### Props
 - **Body (one required):** `html`, `markup`, `source`, or `content` (compact inline HTML/CSS/JS; keep under 48,000 chars).
 - **State & patches:** `initial_state` (canonical JSON object/value; `state` is accepted as an alias), `data_patch` (JSON object for incremental updates).
-- **Capabilities & layout:** `allow_external_images` (boolean, defaults to `false`; set `true` only when remote `https://` raster images are needed), `allow_actions` (boolean, defaults to `true`), `height` (optional explicit height), plus optional `title`, `caption`, `base_url`.
+- **Capabilities & layout:** `allow_external_images` (boolean, defaults to `false`; set `true` only when remote `https://` raster images are needed), `allow_actions` (boolean, defaults to `true`), `height` (optional explicit height), and optional `base_url`. Optional outer `title` and `caption` are normally omitted because the HTML owns its own typography (avoid duplicating headings or subcaptions that the HTML already renders).
 - **Incremental updates:** To update a mounted sandbox without reloading the WebView, call `present_ui` with `patch: true`, matching `tree_id` and node `id`, and updated `props.data_patch`; the widget receives it via `window.LuckyOpenUi.onDataPatch(callback)`.
 
 ### CSP & Network Rules
@@ -79,6 +79,14 @@ Allowed node types and props:
 - **Deliverables:** `downloadDeliverable`, `createDeliverableLink`, `revokeDeliverableLink`, `downloadDeliverableBundle`
 - **Terminal & Workspace:** `terminalInput`, `terminalKill`, `lockWorkspacePath`, `unlockWorkspacePath`
 - **Managed Tools:** `installToolDownload`, `deleteToolDownload`
+
+## 极简克制与零杂字铁律
+
+- **字号下限**：正文推荐 `14px`，交互按钮与徽标 `>= 13px`，次级说明 `>= 12.5px`；禁止 `9px`–`11px` 蚂蚁小字（SVG 紧凑刻度除外）。
+- **零装饰眉标与废话副标题**：禁止无信息量的英文大写眉标（如 `DELIVERABLE`、`LIVE · 500ms`、`LAN · TLS`）和凑数的右侧角标/「请点击下方按钮」类废话提示。
+- **零技术噪音外露**：正文与列表禁止裸露内部 ID（`ID dlv-1`、`tr-94b`、`PID 18420`）、Git SHA、原始 MIME、内部配置键名（`runtime.max_tool_steps`、`aestus.auto_commit`）、本机路径或哈希套话（`SHA256 已校验`）；文件类型统一用简明徽标（`PDF`/`APK`/`MD`/`文件`），技术载荷留给状态 JSON 或按需展开的详情抽屉。
+- **禁止双重标题与外框套娃**：`Html`/`WebWidget` 自行排版标题时，不要在外层 `props` 重复填 `title`/`caption`；内部使用 `body{margin:0;padding:0;background:transparent}` 避免双层边框与多余边距。
+- **图片零 URL/Alt 噪音**：`Image` 节点仅在确实需要人类图注时填 `caption`，禁止把 URL 或 `alt` 铺成图下灰字。
 
 ## Clover Editorial Design Rules
 
