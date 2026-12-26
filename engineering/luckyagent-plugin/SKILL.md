@@ -1,6 +1,6 @@
 ---
 name: luckyagent-plugin
-description: Build a LuckyAgent plugin end to end — decide the shape (MCP server, skill, command, agent, hook), write the plugin.json manifest, implement a zero-dependency stdio MCP server, wire OAuth or API keys, add an offline test harness, then validate, install and ship it. Use when the user wants to "make a plugin for X", wrap an API as LuckyAgent tools, or extend LuckyAgent with a new integration.
+description: Build a LuckyAgent plugin end to end — decide the shape (MCP server, skill, command, agent, hook), write the plugin.json manifest, implement a zero-dependency stdio MCP server, wire OAuth or API keys, add an offline test harness, then validate, install and ship it. Use when the user wants to "make a plugin for X", wrap an API as LuckyAgent tools, extend LuckyAgent with a new integration, or review and optimize MCP tool catalogs, permissions and token costs.
 ---
 
 # Building a LuckyAgent plugin
@@ -8,6 +8,8 @@ description: Build a LuckyAgent plugin end to end — decide the shape (MCP serv
 A plugin is a **declarative bundle**: a directory with a `plugin.json` manifest plus the resources it names. LuckyAgent reads the manifest, validates it, and loads whatever it points at. Nothing runs at install time — the manifest is data, not code.
 
 The single most common mistake is treating this as "write an MCP server". The manifest decides *what* gets loaded; the MCP server is only one of five possible payloads. Pick the payload first, then write it.
+
+For MCP development or optimization, follow [catalog design and offline checks](references/catalog.md) before changing handlers. Keep deployment separate from local verification.
 
 ## Step 0 — Pick the shape
 
@@ -105,7 +107,7 @@ exec "$NODE_BIN" "$ROOT/scripts/<name>-mcp.mjs"
 
 JSON-RPC 2.0 over stdio. **stdout is the protocol channel** — one JSON object per line. Every diagnostic goes to stderr. A stray `console.log` corrupts the stream and produces a confusing parse error far from its cause.
 
-Handle exactly four methods: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`. Unknown methods return `-32601`.
+Handle these protocol methods: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`. Unknown methods return `-32601`.
 
 The error discipline that separates a usable plugin from a frustrating one:
 
@@ -148,7 +150,12 @@ Point the plugin at a temp directory via its config env var so the suite never t
 ```sh
 lh plugin validate .                      # manifest + resources
 sh tests/run-all.sh                      # must be green
-lh plugin install . --trust              # positional path, NOT --path
+```
+
+Only install or change trust when explicitly authorized. For authorized deployment use the positional source path.
+
+```sh
+lh plugin install . --trust
 lh plugin list                           # confirm enabled + trusted
 ```
 
@@ -168,7 +175,7 @@ lh plugin list                           # confirm enabled + trusted
 - **Skipping the restart note.** The most common "your plugin doesn't work" report is a missing restart.
 - **Tests that need a real account.** They will not run anywhere but your machine.
 
-## Shipping checklist
+## Shipping checklist (installation and restart only when authorized)
 
 - [ ] `lh plugin validate .` → `Valid: <name>@<version>`
 - [ ] `sh tests/run-all.sh` → all green, offline
