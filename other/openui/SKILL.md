@@ -1,7 +1,7 @@
 ---
 name: openui
-description: Use when a free-chat answer is clearer as a table, chart, list, citation, map, choices, or an interactive HTML/WebWidget demo or console widget. Read this skill before calling present_ui so the tree uses allowed node types and props.
-version: 1.4.0
+description: Use when a free-chat answer is clearer as a table, chart, list, citation, map, choices, a code diff, or an interactive HTML/WebWidget demo or console widget. Read this skill before calling present_ui so the tree uses allowed node types and props.
+version: 1.4.1
 license: MIT
 ---
 
@@ -10,6 +10,8 @@ license: MIT
 ## When to use
 
 When a free-chat answer is clearer as a table, chart, list, citation, map, a small set of choices, or an interactive logic/media/story/annotation demo or LuckyAgent console widget, call `present_ui` once with a catalog tree. Skip the tool for a plain sentence.
+
+**Code diff default route (Android/Web):** When the user asks to view or compare code changes, git diff, commit/PR changes, or review a patch, use the N12 diff WebWidget by default (read the relevant [agent runtime patterns](references/agent-runtime-patterns.md), then call `present_ui` with a `WebWidget`). The user need not name OpenUI or N12. Show actual retrieved changes, per-file grouping, added/removed line colors covering the complete row width, wrap/raw toggle, and horizontal scrolling without nesting vertical scroll. Do not copy the same diff into Markdown after successful presentation. If the user specifically requests raw text or the client cannot render OpenUI, provide the complete requested text diff; if rendering fails, preserve the evidence in text instead of silently dropping it. A plain explanation or review summary without a request to see code changes need not open a widget.
 
 ## Tree Contract & Non-OpenUI Fallback
 
@@ -30,7 +32,7 @@ Allowed node types and props:
 - `Citation`: `source`
 - `Map`: `points`
 - `Markdown`: `text`
-- `Html` / `WebWidget`: Interactive sandboxed HTML widget (details below). Use only when free-form local interactivity or live console RPC is needed; continue using `Table`, `Chart`, `List`, and `Map` for standard structured data.
+- `Html` / `WebWidget`: Interactive sandboxed HTML widget (details below). Use for the code diff default route or when free-form local interactivity or live console RPC is needed; continue using `Table`, `Chart`, `List`, and `Map` for standard structured data.
 
 ## `Html` / `WebWidget` Sandbox Contract
 
@@ -105,10 +107,10 @@ Allowed node types and props:
 - **Visible choices and honest states.** Prefer a small set of selectable rows/cards or controls with a clearly visible selected/disabled/loading state and a single primary action; avoid a redundant explanation of what the controls already show. Use contextual, factual copy. Never invent percentages, counts, testimonials, health status, timestamps, or sources; user-requested synthetic/demo data must be clearly labeled. Show unavailable values as unavailable.
 - **Clover style, not a generic dashboard.** Use injected theme tokens, purposeful typography and surface grouping; use modest corner radii for panels (about 6–12 px where appropriate), flat surfaces, hairlines and meaningful color. Avoid decorative gradients, glow, box shadows, and repetitive badges. Semantic chart fills or state/selection colors are valid; preserve branded/reference-specific styling when requested.
 - **Compact and mobile-first.** Avoid duplicate titles/captions and container-within-container cards. Use flexible widths, wrapping for normal text, and deliberate horizontal overflow for data or raw code (including full-width diff row backgrounds). Preserve inline chat vertical scrolling, 40 px minimum tap targets, and meaningful details the user explicitly asks for; use an expandable details section instead of hiding necessary evidence.
-- **Use references intelligently.** If the user supplies a UI reference, derive its spacing, type scale, hierarchy, and color roles, not its unrelated content. If no reference exists, follow the existing Clover style. Before calling present_ui, silently check: primary focus, no repeated explanatory copy, no decorative chrome, no invented facts, narrow-screen layout, and usable/authorized interactions. Fix failures in the widget; do not add a checklist to the visible UI. Prefer native catalog nodes for ordinary structured data; use WebWidget only when custom layout or local interaction adds value.
+- **Use references intelligently.** If the user supplies a UI reference, derive its spacing, type scale, hierarchy, and color roles, not its unrelated content. If no reference exists, follow the existing Clover style. Before calling present_ui, silently check: primary focus, no repeated explanatory copy, no decorative chrome, no invented facts, narrow-screen layout, and usable/authorized interactions. Fix failures in the widget; do not add a checklist to the visible UI. Prefer native catalog nodes for ordinary structured data; use WebWidget for the code diff default route or when custom layout or local interaction adds value.
 
 ## Choose a reusable WebWidget pattern
-Use the appropriate native catalog node first. A custom widget is justified by meaningful composition, direct manipulation, local simulation or host-backed interaction. Match the user's job and read **only the relevant reference** using the normal file-reading tool, relative to this installed Skill directory (not the user's working directory):
+For requests to view code changes, select N12 by the code diff default route above; otherwise use the appropriate native catalog node first. A custom widget is justified by meaningful composition, direct manipulation, local simulation or host-backed interaction. Match the user's job and read **only the relevant reference** using the normal file-reading tool, relative to this installed Skill directory (not the user's working directory):
 - [Experience and editorial patterns](references/experience-patterns.md): E01–E07, N01–N08; teaching, audio interaction, games/story, rule simulation, annotation, magazine wrapping + linked highlights, live text, compass, reveal, spatial search, swipe sorting, physics, sketch and curves.
 - [Agent runtime patterns](references/agent-runtime-patterns.md): N09–N15; sessions, context, Cron, diff/conflict/confirmation, shell, model router, effort/autonomy.
 - [Operations and asset patterns](references/operations-patterns.md): N16–N24; usage, config, memory graph, extensions, gateways, downloads, file delivery, workspace, logs.
