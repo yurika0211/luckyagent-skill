@@ -1,7 +1,7 @@
 ---
 name: openui
 description: Use when a free-chat answer is clearer as a table, chart, list, citation, map, choices, or an interactive HTML/WebWidget demo or console widget. Read this skill before calling present_ui so the tree uses allowed node types and props.
-version: 1.3.0
+version: 1.3.1
 license: MIT
 ---
 
@@ -97,6 +97,15 @@ Allowed node types and props:
 - **No cartoon emojis:** Never use cartoon/Unicode emojis in UI chrome; use clean inline `<svg>` icons (`stroke="currentColor"`, `1.5px` stroke) or concise text badges.
 - **Inline-first compact height:** Never wrap widgets in `100vh`/`100dvh` containers or heavy outer borders; keep initial layout compact so it embeds cleanly on narrow mobile screens (use `height` prop only when a fixed viewport is explicitly required).
 - **No nested vertical scroll boxes:** Inside inline `Html` / `WebWidget` cards, never create fixed-height `overflow-y: auto` / `overflow-y: scroll` / `max-height` internal vertical scroll containers; let the widget expand to its natural height so it flows seamlessly with the chat history (use tabs, pagination, or inline expand/collapse for long lists; horizontal `overflow-x: auto` for wide tables/code remains allowed).
+
+## WebWidget UI quality gate (apply before emitting)
+
+- **One focus per viewport.** Identify the user's decision or action, show its primary result or affordance first, and keep supporting facts secondary. Do not turn every metric into a same-size card. Use content-driven sections, meaningful whitespace (small within a group, larger between groups), and natural alignment to make relationships obvious.
+- **Let layout and visuals carry meaning.** Use comparisons, timelines, opposing columns, proper charts, diagrams, inline SVG, or selected controls only when they communicate the relationship faster than text. Do not add illustration, badges, icons, or charts just for decoration. Keep concise text labels for unfamiliar icons, accessible names and non-color status cues.
+- **Visible choices and honest states.** Prefer a small set of selectable rows/cards or controls with a clearly visible selected/disabled/loading state and a single primary action; avoid a redundant explanation of what the controls already show. Use contextual, factual copy. Never invent percentages, counts, testimonials, health status, timestamps, or sources; user-requested synthetic/demo data must be clearly labeled. Show unavailable values as unavailable.
+- **Clover style, not a generic dashboard.** Use injected theme tokens, purposeful typography and surface grouping; use modest corner radii for panels (about 6–12 px where appropriate), flat surfaces, hairlines and meaningful color. Avoid decorative gradients, glow, box shadows, and repetitive badges. Semantic chart fills or state/selection colors are valid; preserve branded/reference-specific styling when requested.
+- **Compact and mobile-first.** Avoid duplicate titles/captions and container-within-container cards. Use flexible widths, wrapping for normal text, and deliberate horizontal overflow for data or raw code (including full-width diff row backgrounds). Preserve inline chat vertical scrolling, 40 px minimum tap targets, and meaningful details the user explicitly asks for; use an expandable details section instead of hiding necessary evidence.
+- **Use references intelligently.** If the user supplies a UI reference, derive its spacing, type scale, hierarchy, and color roles, not its unrelated content. If no reference exists, follow the existing Clover style. Before calling present_ui, silently check: primary focus, no repeated explanatory copy, no decorative chrome, no invented facts, narrow-screen layout, and usable/authorized interactions. Fix failures in the widget; do not add a checklist to the visible UI. Prefer native catalog nodes for ordinary structured data; use WebWidget only when custom layout or local interaction adds value.
 
 ## Console Widget Pattern Recipes
 
