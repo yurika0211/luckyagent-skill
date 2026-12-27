@@ -1,7 +1,7 @@
 ---
 name: openui
 description: Use when a free-chat answer is clearer as a table, chart, list, citation, map, choices, or an interactive HTML/WebWidget demo or console widget. Read this skill before calling present_ui so the tree uses allowed node types and props.
-version: 1.3.1
+version: 1.4.0
 license: MIT
 ---
 
@@ -106,6 +106,13 @@ Allowed node types and props:
 - **Clover style, not a generic dashboard.** Use injected theme tokens, purposeful typography and surface grouping; use modest corner radii for panels (about 6–12 px where appropriate), flat surfaces, hairlines and meaningful color. Avoid decorative gradients, glow, box shadows, and repetitive badges. Semantic chart fills or state/selection colors are valid; preserve branded/reference-specific styling when requested.
 - **Compact and mobile-first.** Avoid duplicate titles/captions and container-within-container cards. Use flexible widths, wrapping for normal text, and deliberate horizontal overflow for data or raw code (including full-width diff row backgrounds). Preserve inline chat vertical scrolling, 40 px minimum tap targets, and meaningful details the user explicitly asks for; use an expandable details section instead of hiding necessary evidence.
 - **Use references intelligently.** If the user supplies a UI reference, derive its spacing, type scale, hierarchy, and color roles, not its unrelated content. If no reference exists, follow the existing Clover style. Before calling present_ui, silently check: primary focus, no repeated explanatory copy, no decorative chrome, no invented facts, narrow-screen layout, and usable/authorized interactions. Fix failures in the widget; do not add a checklist to the visible UI. Prefer native catalog nodes for ordinary structured data; use WebWidget only when custom layout or local interaction adds value.
+
+## Choose a reusable WebWidget pattern
+Use the appropriate native catalog node first. A custom widget is justified by meaningful composition, direct manipulation, local simulation or host-backed interaction. Match the user's job and read **only the relevant reference** using the normal file-reading tool, relative to this installed Skill directory (not the user's working directory):
+- [Experience and editorial patterns](references/experience-patterns.md): E01–E07, N01–N08; teaching, audio interaction, games/story, rule simulation, annotation, magazine wrapping + linked highlights, live text, compass, reveal, spatial search, swipe sorting, physics, sketch and curves.
+- [Agent runtime patterns](references/agent-runtime-patterns.md): N09–N15; sessions, context, Cron, diff/conflict/confirmation, shell, model router, effort/autonomy.
+- [Operations and asset patterns](references/operations-patterns.md): N16–N24; usage, config, memory graph, extensions, gateways, downloads, file delivery, workspace, logs.
+If references cannot be read, use the quality gate and the current sandbox contract rather than inventing a capability. Pick one primary pattern, optionally one supporting layout, and avoid loading all three references for a simple task. Preserve real data/authorization boundaries, label explicit synthetic examples and apply the visual quality gate before emitting.
 
 ## Console Widget Pattern Recipes
 
