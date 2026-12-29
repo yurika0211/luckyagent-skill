@@ -1,7 +1,7 @@
 ---
 name: openui
 description: Use when a free-chat answer is clearer as a table, chart, list, citation, map, choices, a code diff, or an interactive HTML/WebWidget demo or console widget. Read this skill before calling present_ui so the tree uses allowed node types and props.
-version: 1.4.1
+version: 1.4.2
 license: MIT
 ---
 
@@ -66,6 +66,27 @@ Allowed node types and props:
 - `onDataPatch(callback)` — subscribes to `props.data_patch` updates (replays the latest patch immediately if already delivered).
 - `await window.LuckyOpenUi.invoke(op, params)` — allowlisted host RPC for live reads and deterministic console mutations (never blocked by `connect-src 'none'`).
 - `window.LuckyOpenUi.sendAction({ action_id, operation, values, payload })` — emits a structured `ui_action` turn (only when user explicitly submits or triggers a deterministic host action; set `policy: "readonly"` or `allow_actions: false` on read-only demos).
+- **Executable button contract:** Never generate an unexplained bare `sendAction(...)`, `onclick="sendAction(...)"`, fake link or invented host helper. Always use the fully-qualified `window.LuckyOpenUi.sendAction(...)` API. For a simple set of choices, prefer a native `Actions` node instead of custom HTML. For a button in a genuine WebWidget, use a stable nonempty `action_id`, a `widget_id` that exactly matches the current WebWidget node id (or omit it and let the host bind the current node), and a meaningful `label` or `values`. An omitted `operation` requests a normal model turn; only exact allowlisted deterministic operations may use the existing host operation route. It is not an execution receipt or approval.
+- **Tap feedback:** Check `window.LuckyOpenUi.canSendAction()` when present and handle the boolean result of `sendAction`. Show `发送中…` only after true, prevent repeat taps while pending, and on false show a concise retry/read-only status; never pretend a mutation succeeded. Historical, streaming, disconnected, readonly, and in-flight cards may reject actions. Respect that boundary; refresh in a current turn rather than recreating the request or bypassing approval. For example (synthetic node id `demo_card`):
+
+  ```html
+  <button type="button" id="choose" onclick="choose()">查看详情</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <script>
+    function choose(){
+      const ui=window.LuckyOpenUi, button=document.getElementById('choose'),
+        status=document.getElementById('status');
+      if(button.disabled)return;
+      if(!ui || typeof ui.sendAction!=='function' ||
+         (typeof ui.canSendAction==='function' && !ui.canSendAction())){
+        status.textContent='当前卡片无法提交';return;
+      }
+      const accepted=ui.sendAction({widget_id:'demo_card',action_id:'view_details',label:'查看详情'});
+      if(accepted){button.disabled=true;status.textContent='已提交，等待回复';}
+      else status.textContent='未提交，请检查连接或重新打开当前卡片';
+    }
+  </script>
+  ```
 
 ## Allowlisted `LuckyOpenUi.invoke` & Deterministic `sendAction` Ops
 
@@ -107,7 +128,7 @@ Allowed node types and props:
 - **Visible choices and honest states.** Prefer a small set of selectable rows/cards or controls with a clearly visible selected/disabled/loading state and a single primary action; avoid a redundant explanation of what the controls already show. Use contextual, factual copy. Never invent percentages, counts, testimonials, health status, timestamps, or sources; user-requested synthetic/demo data must be clearly labeled. Show unavailable values as unavailable.
 - **Clover style, not a generic dashboard.** Use injected theme tokens, purposeful typography and surface grouping; use modest corner radii for panels (about 6–12 px where appropriate), flat surfaces, hairlines and meaningful color. Avoid decorative gradients, glow, box shadows, and repetitive badges. Semantic chart fills or state/selection colors are valid; preserve branded/reference-specific styling when requested.
 - **Compact and mobile-first.** Avoid duplicate titles/captions and container-within-container cards. Use flexible widths, wrapping for normal text, and deliberate horizontal overflow for data or raw code (including full-width diff row backgrounds). Preserve inline chat vertical scrolling, 40 px minimum tap targets, and meaningful details the user explicitly asks for; use an expandable details section instead of hiding necessary evidence.
-- **Use references intelligently.** If the user supplies a UI reference, derive its spacing, type scale, hierarchy, and color roles, not its unrelated content. If no reference exists, follow the existing Clover style. Before calling present_ui, silently check: primary focus, no repeated explanatory copy, no decorative chrome, no invented facts, narrow-screen layout, and usable/authorized interactions. Fix failures in the widget; do not add a checklist to the visible UI. Prefer native catalog nodes for ordinary structured data; use WebWidget for the code diff default route or when custom layout or local interaction adds value.
+- **Use references intelligently.** If the user supplies a UI reference, derive its spacing, type scale, hierarchy, and color roles, not its unrelated content. If no reference exists, follow the existing Clover style. Before calling present_ui, silently check: primary focus, no repeated explanatory copy, no decorative chrome, no invented facts, narrow-screen layout, exact bridge API calls, explicit submit feedback, and usable/authorized interactions. Fix failures in the widget; do not add a checklist to the visible UI. Prefer native catalog nodes for ordinary structured data; use WebWidget for the code diff default route or when custom layout or local interaction adds value.
 
 ## Choose a reusable WebWidget pattern
 For requests to view code changes, select N12 by the code diff default route above; otherwise use the appropriate native catalog node first. A custom widget is justified by meaningful composition, direct manipulation, local simulation or host-backed interaction. Match the user's job and read **only the relevant reference** using the normal file-reading tool, relative to this installed Skill directory (not the user's working directory):
